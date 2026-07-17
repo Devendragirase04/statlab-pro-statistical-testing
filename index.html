@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StatLab Pro — Real-Time Statistical Testing</title>
+  <meta name="description"
+    content="Real-time statistical hypothesis testing tool with visualizations. Run t-tests, z-tests, chi-square, ANOVA and more with instant results." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jstat@1.9.6/dist/jstat.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- Premium Background -->
+  <div class="bg-premium" id="bg-parallax"></div>
+  <div class="bg-overlay"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 17L8 12L12 16L16 8L21 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <circle cx="8" cy="12" r="2" fill="currentColor" opacity="0.5" />
+            <circle cx="12" cy="16" r="2" fill="currentColor" opacity="0.5" />
+            <circle cx="16" cy="8" r="2" fill="currentColor" opacity="0.5" />
+          </svg>
+        </div>
+        <div>
+          <span class="logo-text">StatLab <span class="logo-pro">Pro</span></span>
+          <span class="logo-sub">Real-Time Statistical Testing</span>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="badge badge-live"><span class="pulse-dot"></span>Live</span>
+        <span class="badge badge-version">v2.0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="main-layout">
+
+    <!-- LEFT PANEL: Input -->
+    <aside class="panel panel-input">
+      <div class="panel-header">
+        <h2>⚙️ Test Configuration</h2>
+        <p>Set up your statistical test</p>
+      </div>
+
+      <!-- Step 1: Hypothesis -->
+      <div class="card">
+        <div class="card-label">
+          <span class="step-badge">01</span>
+          <span>Hypothesis Statement</span>
+        </div>
+        <div class="form-group">
+          <label for="null-hypothesis">Null Hypothesis (H₀)</label>
+          <input type="text" id="null-hypothesis" placeholder="e.g. Mean of group A = Mean of group B" />
+        </div>
+        <div class="form-group">
+          <label for="alt-hypothesis">Alternative Hypothesis (H₁)</label>
+          <input type="text" id="alt-hypothesis" placeholder="e.g. Mean of group A ≠ Mean of group B" />
+        </div>
+      </div>
+
+      <!-- Step 2: Test Selection -->
+      <div class="card">
+        <div class="card-label">
+          <span class="step-badge">02</span>
+          <span>Select Statistical Test</span>
+        </div>
+        <div class="test-grid" id="test-grid">
+          <button class="test-btn active" data-test="one-sample-t" data-groups="1">
+            <span class="test-icon">𝑡</span>
+            <span class="test-name">One-Sample t-Test</span>
+          </button>
+          <button class="test-btn" data-test="two-sample-t" data-groups="2">
+            <span class="test-icon">𝑡₂</span>
+            <span class="test-name">Two-Sample t-Test</span>
+          </button>
+          <button class="test-btn" data-test="paired-t" data-groups="2">
+            <span class="test-icon">𝑡𝑝</span>
+            <span class="test-name">Paired t-Test</span>
+          </button>
+          <button class="test-btn" data-test="z-test" data-groups="1">
+            <span class="test-icon">𝑍</span>
+            <span class="test-name">Z-Test</span>
+          </button>
+          <button class="test-btn" data-test="chi-square" data-groups="2">
+            <span class="test-icon">χ²</span>
+            <span class="test-name">Chi-Square</span>
+          </button>
+          <button class="test-btn" data-test="anova" data-groups="3">
+            <span class="test-icon">𝐹</span>
+            <span class="test-name">One-Way ANOVA</span>
+          </button>
+          <button class="test-btn" data-test="mann-whitney" data-groups="2">
+            <span class="test-icon">𝑈</span>
+            <span class="test-name">Mann-Whitney U</span>
+          </button>
+          <button class="test-btn" data-test="wilcoxon" data-groups="1">
+            <span class="test-icon">𝑊</span>
+            <span class="test-name">Wilcoxon Signed</span>
+          </button>
+          <button class="test-btn" data-test="f-test" data-groups="2">
+            <span class="test-icon">𝐹σ</span>
+            <span class="test-name">F-Test (Variance)</span>
+          </button>
+          <button class="test-btn" data-test="shapiro" data-groups="1">
+            <span class="test-icon">𝑆𝑊</span>
+            <span class="test-name">Normality Test</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Alpha & Tail -->
+      <div class="card">
+        <div class="card-label">
+          <span class="step-badge">03</span>
+          <span>Parameters</span>
+        </div>
+        <div class="param-row">
+          <div class="form-group">
+            <label for="alpha-val">Significance Level (α)</label>
+            <div class="alpha-btns">
+              <button class="alpha-btn" data-alpha="0.01">0.01</button>
+              <button class="alpha-btn selected" data-alpha="0.05">0.05</button>
+              <button class="alpha-btn" data-alpha="0.10">0.10</button>
+              <input type="number" id="alpha-val" min="0.001" max="0.5" step="0.001" value="0.05" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="tail-select">Test Tail</label>
+            <select id="tail-select">
+              <option value="two">Two-Tailed</option>
+              <option value="left">Left-Tailed</option>
+              <option value="right">Right-Tailed</option>
+            </select>
+          </div>
+        </div>
+        <!-- Extra params for Z-test -->
+        <div id="extra-params" class="extra-params hidden">
+          <div class="form-group">
+            <label for="pop-std">Population Std Dev (σ)</label>
+            <input type="number" id="pop-std" placeholder="e.g. 15" step="0.01" value="1" />
+          </div>
+          <div class="form-group">
+            <label for="pop-mean">Hypothesized Mean (μ₀)</label>
+            <input type="number" id="pop-mean" placeholder="e.g. 100" step="0.01" value="0" />
+          </div>
+        </div>
+        <!-- Extra params for one-sample t -->
+        <div id="mu0-param" class="extra-params">
+          <div class="form-group">
+            <label for="mu0">Hypothesized Mean (μ₀)</label>
+            <input type="number" id="mu0" placeholder="e.g. 0" step="0.01" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Data Input -->
+      <div class="card">
+        <div class="card-label">
+          <span class="step-badge">04</span>
+          <span>Data Input</span>
+        </div>
+        <div class="data-tabs">
+          <button class="data-tab active" id="tab-manual">✏️ Manual</button>
+          <button class="data-tab" id="tab-csv">📁 CSV Upload</button>
+          <button class="data-tab" id="tab-sample">🎲 Samples</button>
+        </div>
+
+        <div id="data-manual-panel">
+          <div id="data-inputs-container">
+            <div class="data-group">
+              <label>Group 1 Data <span class="hint">(comma-separated)</span></label>
+              <textarea id="data-group-1" placeholder="e.g. 23, 45, 67, 34, 56, 78, 45, 34, 56, 67"></textarea>
+              <div class="data-stats" id="stats-group-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CSV Panel -->
+        <div id="data-csv-panel" class="hidden">
+          <div class="csv-drop-zone" id="csv-drop-zone">
+            <input type="file" id="csv-file-input" accept=".csv,.txt" style="display:none" />
+            <div class="csv-drop-icon">📂</div>
+            <div class="csv-drop-title">Drop CSV file here</div>
+            <div class="csv-drop-sub">or <span class="csv-browse-link" id="csv-browse-link">browse file</span></div>
+            <div class="csv-drop-hint">Supports .csv and .txt — first row treated as headers</div>
+          </div>
+
+          <!-- Column Selector (shown after upload) -->
+          <div id="csv-column-panel" class="hidden">
+            <div class="csv-file-info" id="csv-file-info"></div>
+            <div class="csv-col-selectors" id="csv-col-selectors"></div>
+            <div class="csv-suggest-banner" id="csv-suggest-banner" style="display:none">
+              <span class="suggest-icon">🤖</span>
+              <div class="suggest-body">
+                <div class="suggest-title" id="suggest-title">Smart Suggestion</div>
+                <div class="suggest-detail" id="suggest-detail"></div>
+              </div>
+              <button class="suggest-apply-btn" id="suggest-apply-btn">Apply →</button>
+            </div>
+            <button class="csv-load-btn" id="csv-load-btn">✅ Load into Groups</button>
+          </div>
+        </div>
+
+        <div id="data-sample-panel" class="hidden">
+          <div class="sample-grid">
+            <button class="sample-btn" data-sample="exam-scores">📊 Exam Scores</button>
+            <button class="sample-btn" data-sample="drug-vs-placebo">💊 Drug vs Placebo</button>
+            <button class="sample-btn" data-sample="before-after">📈 Before/After Treatment</button>
+            <button class="sample-btn" data-sample="three-groups">🔬 Lab Groups (ANOVA)</button>
+            <button class="sample-btn" data-sample="chi-sq-data">🗂️ Survey Data (χ²)</button>
+            <button class="sample-btn" data-sample="skewed">⚠️ Non-Normal Data</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Run Button -->
+      <button class="run-btn" id="run-test-btn">
+        <span class="run-icon">▶</span>
+        <span>Run Statistical Test</span>
+        <span class="run-arrow">→</span>
+      </button>
+    </aside>
+
+    <!-- RIGHT PANEL: Results -->
+    <section class="panel panel-results" id="results-section">
+
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="38" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" />
+            <path d="M20 50 Q30 30 40 40 Q50 50 60 20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+              fill="none" />
+            <circle cx="20" cy="50" r="3" fill="currentColor" />
+            <circle cx="40" cy="40" r="3" fill="currentColor" />
+            <circle cx="60" cy="20" r="3" fill="currentColor" />
+          </svg>
+        </div>
+        <h3>Configure & Run Your Test</h3>
+        <p>Set up your hypothesis, choose a test, enter your data, and click <strong>Run</strong> to see instant results
+          with visualizations.</p>
+        <div class="empty-features">
+          <span>📊 10+ Statistical Tests</span>
+          <span>📈 Real-Time Charts</span>
+          <span>✅ Assumption Checks</span>
+          <span>📋 Detailed Report</span>
+        </div>
+      </div>
+
+      <!-- Results Content -->
+      <div class="results-content hidden" id="results-content">
+
+        <!-- Verdict Banner -->
+        <div class="verdict-banner" id="verdict-banner">
+          <div class="verdict-icon" id="verdict-icon">🔬</div>
+          <div class="verdict-text">
+            <div class="verdict-title" id="verdict-title">—</div>
+            <div class="verdict-sub" id="verdict-sub">—</div>
+          </div>
+          <div class="verdict-badge" id="verdict-badge">—</div>
+        </div>
+
+        <!-- Stats Cards Row -->
+        <div class="stats-row" id="stats-row">
+          <div class="stat-card" id="card-stat">
+            <div class="stat-label">Test Statistic</div>
+            <div class="stat-value" id="val-stat">—</div>
+          </div>
+          <div class="stat-card" id="card-pval">
+            <div class="stat-label">p-value</div>
+            <div class="stat-value" id="val-pval">—</div>
+          </div>
+          <div class="stat-card" id="card-alpha">
+            <div class="stat-label">Alpha (α)</div>
+            <div class="stat-value" id="val-alpha">—</div>
+          </div>
+          <div class="stat-card" id="card-df">
+            <div class="stat-label">Degrees of Freedom</div>
+            <div class="stat-value" id="val-df">—</div>
+          </div>
+        </div>
+
+        <!-- Hypothesis Result -->
+        <div class="hypothesis-box" id="hypothesis-box">
+          <div class="hyp-row">
+            <span class="hyp-label">H₀ (Null):</span>
+            <span class="hyp-text" id="result-h0">—</span>
+            <span class="hyp-verdict" id="h0-verdict">—</span>
+          </div>
+          <div class="hyp-row">
+            <span class="hyp-label">H₁ (Alt):</span>
+            <span class="hyp-text" id="result-h1">—</span>
+            <span class="hyp-verdict" id="h1-verdict">—</span>
+          </div>
+        </div>
+
+        <!-- Tabs for charts -->
+        <div class="chart-tabs">
+          <button class="chart-tab active" data-chart="distribution">Distribution</button>
+          <button class="chart-tab" data-chart="boxplot">Box Plot</button>
+          <button class="chart-tab" data-chart="qq">Q-Q Plot</button>
+          <button class="chart-tab" data-chart="confidence">Confidence Interval</button>
+        </div>
+
+        <div class="chart-container">
+          <canvas id="main-chart"></canvas>
+        </div>
+
+        <!-- Descriptive Statistics -->
+        <div class="desc-stats-section">
+          <h3 class="section-title">📊 Descriptive Statistics</h3>
+          <div id="desc-stats-table"></div>
+        </div>
+
+        <!-- Assumptions Checklist -->
+        <div class="assumptions-section">
+          <h3 class="section-title">🔎 Assumptions Check</h3>
+          <div id="assumptions-list"></div>
+        </div>
+
+        <!-- Interpretation -->
+        <div class="interpretation-section">
+          <h3 class="section-title">📝 Statistical Interpretation</h3>
+          <div id="interpretation-text" class="interpretation-text"></div>
+        </div>
+
+        <!-- Effect Size -->
+        <div class="effect-section" id="effect-section">
+          <h3 class="section-title">⚡ Effect Size</h3>
+          <div id="effect-content"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
